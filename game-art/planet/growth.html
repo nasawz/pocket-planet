@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><title>十类星球的生长</title><style>::-webkit-scrollbar{display:none}</style><body style="margin:0;background:#0a0d18"><canvas id="cv" width="1130" height="1270"></canvas>
+<script src="planet.js"></script><script src="game.js"></script><script src="view.js"></script><script>
+const x = document.getElementById('cv').getContext('2d'); KINDS.forEach((name, k) => { let s = GEN2 + 5000; do s++; while (kindOf(s) != k || (k == 6 && genes(s).wonder)); const y = 60 + k * 126; text(x, name, 44, y, 18, SOFT); for (let i = 0; i < 6; i++) ball(x, world(s), 140 + i * 138, y, 28, .3, i); whole(x, s, 1010, y, 26, 8); });
+</script>

@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>提示音试听</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:32px 20px;background:#14161f;color:#c9d0de;font:16px/1.6 "PingFang SC",sans-serif}main{max-width:760px;margin:auto}h1{font-size:22px;margin:0 0 4px}p{margin:0 0 18px;color:#98a1b5}
+.row{display:grid;grid-template-columns:150px repeat(3,1fr);gap:10px;align-items:center;padding:14px 0;border-top:1px solid #2a2e3a}.row b{font-size:17px;display:block}.row small{color:#8b93a6}
+button{font:inherit;color:#e8ecf5;background:#252a38;border:1px solid #3b4152;border-radius:10px;padding:12px 8px;cursor:pointer}button:hover{background:#2e3446}button.on{background:#7fe0c8;border-color:#7fe0c8;color:#10251f}button:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
+.set{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center;margin:0 0 20px;padding:14px 16px;background:#1c202c;border-radius:12px}label{display:flex;gap:8px;align-items:center;cursor:pointer}input{accent-color:#7fe0c8;width:18px;height:18px}input[type=range]{width:130px}
+@media(max-width:560px){.row{grid-template-columns:repeat(3,1fr)}.row>div{grid-column:1/-1}}</style>
+<main><h1>提示音试听</h1><p>同一个场合可以从不同的行里挑，比如专注结束用风铃，养成星球用八音盒。</p>
+<div class="set"><label><input type="checkbox" id="small" checked>模拟小鸿的小喇叭</label><label>音量 <input type="range" id="vol" min="5" max="100" value="60"></label></div><div id="list"></div></main>
+<script src="sound.js"></script><script>
+const EV = [['focus', '专注结束'], ['rest', '休息结束'], ['planet', '养成星球']], $ = id => document.getElementById(id); let ac, now, btn;
+function stop() { if (now) { now.onended = null; now.stop(); now = null; } if (btn) btn.classList.remove('on'); btn = null; }
+function play(b, sound) {
+  const again = b == btn; stop(); if (again) return; ac ||= new AudioContext(); ac.resume(); const d = synth(sound), buf = ac.createBuffer(1, d.length, RATE); buf.getChannelData(0).set(Float32Array.from(d, x => x / 32768));
+  const src = now = ac.createBufferSource(), g = ac.createGain(); src.buffer = buf; g.gain.value = ($('vol').value / 100) ** 2; let last = src;
+  if ($('small').checked) for (const [type, f, q] of [['highpass', 480, .8], ['highpass', 300, .7], ['peaking', 1900, 1], ['lowpass', 6500, .7]]) { const n = ac.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; if (type == 'peaking') n.gain.value = 5; last.connect(n); last = n; } // 约 2 厘米喇叭的大致听感，不是实测
+  last.connect(g); g.connect(ac.destination); btn = b; b.classList.add('on'); src.onended = stop; src.start();
+}
+for (const s of SETS) { const r = document.createElement('div'); r.className = 'row'; r.innerHTML = `<div><b>${s.name}</b><small>${s.about}</small></div>`; for (const [k, label] of EV) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => play(b, s[k]); r.append(b); } $('list').append(r); }
+</script></html>

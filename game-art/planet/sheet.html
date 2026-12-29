@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>全部画面</title><style>::-webkit-scrollbar{display:none}body{margin:0;padding:20px;background:#1b1d24;color:#c9d0de;font:14px "PingFang SC";display:grid;grid-template-columns:repeat(5,240px);gap:18px 20px;width:1280px}canvas{display:block;border-radius:14px;margin-bottom:6px}</style>
+<body><script src="planet.js"></script><script src="game.js"></script><script src="view.js"></script><script>
+// 每个画面各来一张，方便核对
+const r = rng(2026), done = [0, 4, 5, 3, 2].map((k, i) => { let s; do s = GEN2 + 1 + Math.floor(r() * 4294967294); while (kindOf(s) != k || (i == 1 && !genes(s).ring) || (i == 0 && genes(s).wonder != 5) || (i == 4 && genes(s).wonder != 10)); return { seed: s, n: 5 + i % 3 }; });
+const NOW = 10;
+const mk = o => { const g = new Game({ get: () => JSON.stringify({ v: 2, grow: 1500 * 3, here: 3, now: { seed: NOW }, done, count: 33, secs: 9000 * 5 + 4500, streak: 2, best: 7, badges: [0, 1, 2, 3, 4, 5, 9], dur: 1, bright: 4, run: null, ...o }), set() { } }, () => .4); return g; };
+const news = q => { const g = mk(); g.queue = [q]; g.state = 'news'; return g; };
+const run = (n, st) => { const g = mk(); g.press('m'); g.tick(n); if (st == 'paused') g.press('m'); return g; }, at = (st, o = {}) => Object.assign(mk(), { state: st, inside: true, bsel: 3, sel: 1 }, o);
+[['首页', mk()], ['专注中', run(900)], ['暂停', run(900, 'paused')], ['新变化', news({ type: 'stage', stage: 3, path: pathOf(kindOf(NOW)), line: STORY[pathOf(kindOf(NOW))][3][0] })], ['长大一点', news({ type: 'grow', need: 10 })],
+ ['养成', news({ type: 'planet', i: 1, fresh: true })], ['得到勋章', news({ type: 'badge', i: 0 })], ['休息', at('break', { dur: 300, left: 230 })], ['休息结束', at('rested')], ['不计入', news({ type: 'short' })],
+ ['标签：星图', at('map', { inside: false })], ['标签：图鉴', at('dex', { inside: false })], ['标签：勋章', at('badges', { inside: false })], ['星图里面', at('map')], ['图鉴里面', at('dex', { dsel: 4 })], ['图鉴 · 没遇到', at('dex', { dsel: 7 })], ['图鉴 · 奇观', at('dex', { dsel: 12 })], ['星球详情', at('detail')], ['勋章', at('badges')], ['刚开始的星图', (() => { const g = mk({ done: [], secs: 0, badges: [], grow: 0 }); g.press('hold'); return g; })()]]
+.forEach(([n, g]) => { const e = document.createElement('div'), c = document.createElement('canvas'); c.width = c.height = 240; e.append(c, n); document.body.append(e); draw(c.getContext('2d'), g, 9); });
+</script>

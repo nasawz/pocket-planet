@@ -1,0 +1,3 @@
+# 32 位模拟器：指针和真机一样是 4 字节，内存数字才可信。用法见 lua-tools/sim32.sh
+FROM xiaohong-build:22.04
+RUN apt-get update -qq && apt-get install -y -qq gcc-multilib libc6-dbg:amd64 >/dev/null && rm -rf /var/lib/apt/lists/*

@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+xiaohong-fbb_ws63/
+ws63flash/
+backups/
+build-env/logs/*
+lua-tools/sim
+lua-tools/sim.dSYM/
+lua-tools/luac
+lua-tools/planet_cmp

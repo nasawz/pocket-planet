@@ -1,0 +1,15 @@
+// device.lua + 试玩版里的文字 -> games/planet/main.luac（去掉调试信息，省内存）。改了文案或 device.lua 后运行：node game-art/planet/make_lua.js
+const fs = require('fs'), path = require('path'), vm = require('vm'), dir = __dirname, W = path.join(dir, '../..');
+vm.runInThisContext(['planet.js', 'game.js', 'view.js'].map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n') + '\nglobalThis.X={GOT,STORY,BADGES,CLUE,KINDS,WONDERS,GEN2,genes,kindOf,rng,stars}');
+const { SETS, KEYS, gain } = require('./sound.js'), chime = q => [q.len, gain({ ...q, notes: q.notes.map(n => [n[0], Math.round(n[1]), n[2]]) }), q.notes.flatMap(n => [n[0], Math.round(n[1]), Math.round(n[2] * 100)])]; // 风铃
+const tap = q => { const c = chime(q); c[1] = Math.round(c[1] * KEYS[1].loud); return c; }; // 按键音：轻敲
+const raw = a => ({ raw: a.map(v => '\\' + String(v).padStart(3, '0')).join('') }); // 一串小数字存成字符串，每个一字节
+const lua = v => v.raw ? '"' + v.raw + '"' : Array.isArray(v) ? '{' + v.map(lua).join(',') + '}' : typeof v == 'string' ? JSON.stringify(v) : String(v), find = f => { let s = 40; while (!f(X.genes(X.GEN2 + s))) s++; return s; };
+const data = { GOT: X.GOT.map(g => g.slice(1)).flat().join('|'), STORY: X.STORY.map(p => p.slice(1)).flat(2).join('|'), BADGES: X.BADGES.map(b => [b[0], b[1]]), CLUE: X.CLUE, NAMES: [...X.KINDS, ...X.WONDERS.slice(1)],
+  KIND_ICON: X.KINDS.map((_, k) => find(g => g.kind == k && !g.wonder)), WONDER_ICON: [5, 7, 9, 10, 4].map(w => find(g => g.wonder == w)), RING_ICON: find(g => g.ring && !g.ring.two && Math.abs(g.ring.slope) > .2 && !g.moons.length), CHIME_FOCUS: chime(SETS[0].focus), CHIME_REST: chime(SETS[0].rest), CHIME_PLANET: chime(SETS[0].planet), KEY_MOVE: tap(KEYS[1].move), KEY_PAGE: tap(KEYS[1].page), KEY_ENTER: tap(KEYS[1].enter), KEY_BACK: tap(KEYS[1].back), KEY_START: tap(KEYS[1].start), KEY_EDGE: tap(KEYS[1].edge), STARS: raw(X.stars.filter(s => s[1] <= 82).map(([x, y, b]) => [x * 2, y * 2, b > .85 ? 1 : b > .5 ? 2 : 3]).flat()) };
+X.STORY.map(p => p.slice(1)).flat().forEach(l => { if (l.length != 3) throw new Error('每步要有三句故事: ' + l); });
+const src = fs.readFileSync(path.join(dir, 'device.lua'), 'utf8'), out = src.replace('--@DATA', () => '-- 由 game-art/planet/make_lua.js 生成，请改 device.lua 和 game.js\n' + Object.entries(data).map(([k, v]) => `local ${k} = ${lua(v)}`).join('\n')).replace('--@PAIR', () => fs.readFileSync(path.join(dir, '../save_pair.lua'), 'utf8')).replace('--@DARK', () => fs.readFileSync(path.join(dir, '../dark.lua'), 'utf8'));
+const X_LUA = path.join(W, 'firmware/src/xh_lua'), T = path.join(W, 'lua-tools'), { execFileSync } = require('child_process');
+const text = path.join(dir, 'main_full.lua'), code = path.join(W, 'games/planet/main.luac'); fs.writeFileSync(text, out);
+if (!fs.existsSync(path.join(T, 'luac'))) execFileSync('sh', ['-c', `cc -O1 -w -I"${X_LUA}" "${T}/luac.c" "${X_LUA}"/lua/*.c -lm -o "${T}/luac"`], { stdio: 'inherit' });
+execFileSync(path.join(T, 'luac'), [text, code], { stdio: 'inherit' }); console.log('源码', Buffer.byteLength(out), '字节，编译后', fs.statSync(code).size, '字节 -> games/planet/main.luac');
