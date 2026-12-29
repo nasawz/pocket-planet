@@ -4,9 +4,11 @@
 
 运行在「小鸿 AI」桌面小方块（海思 WS63，240×240 像素屏）上的开源番茄钟。像素画面、提示音、存档都在设备本地完成，不联网、不登录。
 
-![封面](docs/images/cover_16x9.png)
+[![封面](docs/images/cover_16x9.png)](https://www.bilibili.com/video/BV14q2Pz4EeX/)
 
-> 同系列另一个番茄钟：[pocket-chick](https://github.com/nasawz/pocket-chick)。两个程序共用一套固件，存档各存一段、互不影响。
+B站宣传片：[我做了个能养星球的番茄钟，专注 6 次，点亮一颗星！【开源】掌上星球](https://www.bilibili.com/video/BV14q2Pz4EeX/)
+
+> 同系列另一个番茄钟：[pocket-chick](https://github.com/nasawz/pocket-chick)（[B站宣传片](https://www.bilibili.com/video/BV1NB2PzdEyS/)）。两个程序共用一套固件，存档各存一段、互不影响。
 
 ## 先试玩（不用设备）
 
