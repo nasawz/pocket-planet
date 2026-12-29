@@ -10,6 +10,20 @@ B站宣传片：[我做了个能养星球的番茄钟，专注 6 次，点亮一
 
 > 同系列另一个番茄钟：[pocket-chick](https://github.com/nasawz/pocket-chick)（[B站宣传片](https://www.bilibili.com/video/BV1NB2PzdEyS/)）。两个程序共用一套固件，存档各存一段、互不影响。
 
+## 界面预览
+
+![全部界面](docs/images/planet_screens.png)
+
+首页计时、专注生长、暂停、养成揭晓、得到勋章、休息、星图、图鉴和设置等 20 个画面（程序渲染示意图）。
+
+十类星球从种子到养成的六个阶段：
+
+![十类星球的生长](docs/images/planet_growth.png)
+
+随机生成的星球（每颗由 32 位种子决定，共十类星球、十种奇观）：
+
+![随机星球](docs/images/planet_random.png)
+
 ## 先试玩（不用设备）
 
 用浏览器直接打开 `game-art/planet/play.html`，键盘 `←` / `→` 对应左右侧边键，`空格` 或 `M` 对应 M 键，也可以点屏幕下方的按钮。
