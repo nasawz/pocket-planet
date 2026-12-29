@@ -4,7 +4,7 @@
 
 运行在「小鸿 AI」桌面小方块（海思 WS63，240×240 像素屏）上的开源番茄钟。像素画面、提示音、存档都在设备本地完成，不联网、不登录。
 
-![全部画面](docs/images/planet_screens.png)
+![封面](docs/images/cover_16x9.png)
 
 > 同系列另一个番茄钟：[pocket-chick](https://github.com/nasawz/pocket-chick)。两个程序共用一套固件，存档各存一段、互不影响。
 
